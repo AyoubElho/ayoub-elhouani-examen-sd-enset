@@ -1,0 +1,304 @@
+<header class="page-top">
+  <div>
+    <h1 class="page-title">Virements</h1>
+    <p class="page-sub">Decembre 2026 · Emission d'ordres et suivi Event Sourcing</p>
+  </div>
+  <div class="top-actions">
+    <button type="button" class="btn-secondary" (click)="loadData()" [disabled]="loading()">
+      Actualiser
+    </button>
+  </div>
+</header>
+
+<section class="stats-row">
+  <div class="stat-card">
+    <span class="stat-label">Volume execute</span>
+    <span class="stat-figure tabular accent-text">{{ formatDh(executedVolume()) }}</span>
+    <span class="stat-delta">{{ executedCount() }} ordres regles sur la periode</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">En attente de validation</span>
+    <span class="stat-figure tabular">{{ formatDh(pendingVolume()) }}</span>
+    <span class="stat-delta">{{ pendingCount() }} ordres ouverts aux transitions</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Solde disponible</span>
+    <span class="stat-figure tabular">{{ formatDh(availableBalance()) }}</span>
+    <span class="stat-delta">sur 50 000 DH de plafond simule</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Part instantanee</span>
+    <span class="stat-figure tabular">{{ instantCount() }} / {{ virements().length }}</span>
+    <span class="stat-delta">seuil minimal fixe a 100 DH</span>
+  </div>
+</section>
+
+<section class="moments-grid">
+  <div class="card chart-card">
+    <div class="chart-head">
+      <div>
+        <h2 class="section-title">Flux des virements sur 7 jours</h2>
+        <span class="section-sub">Comparaison des reglements instantanes et normaux</span>
+      </div>
+      <div class="legend">
+        <span class="legend-item">
+          <span class="legend-dot instant"></span>
+          Instantanes
+        </span>
+        <span class="legend-item">
+          <span class="legend-dot normal"></span>
+          Normaux
+        </span>
+      </div>
+    </div>
+
+    <div class="chart-wrap">
+      <svg viewBox="0 0 680 216" class="flow-svg" preserveAspectRatio="none" aria-label="Courbe des flux de virements sur 7 jours">
+        <defs>
+          <linearGradient id="instantWash" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4cc38a" stop-opacity="0.24"/>
+            <stop offset="100%" stop-color="#4cc38a" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+
+        <line x1="48" y1="24" x2="664" y2="24" class="grid-line"/>
+        <line x1="48" y1="76" x2="664" y2="76" class="grid-line"/>
+        <line x1="48" y1="128" x2="664" y2="128" class="grid-line"/>
+        <line x1="48" y1="180" x2="664" y2="180" class="grid-line-base"/>
+
+        <text x="0" y="28" class="axis-label">18k</text>
+        <text x="0" y="80" class="axis-label">12k</text>
+        <text x="0" y="132" class="axis-label">6k</text>
+        <text x="0" y="184" class="axis-label">0</text>
+
+        <path
+          d="M 56 144 C 110 138, 130 98, 156 96 C 190 94, 224 126, 256 118 C 292 108, 322 62, 356 64 C 392 66, 424 104, 456 92 C 490 80, 522 44, 556 48 C 592 52, 626 38, 656 34 L 656 180 L 56 180 Z"
+          fill="url(#instantWash)"
+        />
+
+        <path
+          d="M 56 156 C 106 150, 128 134, 156 136 C 194 138, 222 112, 256 114 C 292 116, 324 142, 356 132 C 392 120, 424 102, 456 108 C 490 114, 524 128, 556 116 C 592 102, 626 94, 656 88"
+          fill="none"
+          stroke="#d4a36a"
+          stroke-width="1.75"
+          stroke-dasharray="4 4"
+        />
+
+        <path
+          d="M 56 144 C 110 138, 130 98, 156 96 C 190 94, 224 126, 256 118 C 292 108, 322 62, 356 64 C 392 66, 424 104, 456 92 C 490 80, 522 44, 556 48 C 592 52, 626 38, 656 34"
+          fill="none"
+          stroke="#4cc38a"
+          stroke-width="2"
+        />
+
+        <circle cx="656" cy="34" r="3.5" fill="#4cc38a"/>
+        <circle cx="356" cy="64" r="3" fill="#19191b" stroke="#4cc38a" stroke-width="2"/>
+
+        <text x="56" y="204" class="axis-day">Lun</text>
+        <text x="156" y="204" class="axis-day">Mar</text>
+        <text x="256" y="204" class="axis-day">Mer</text>
+        <text x="356" y="204" class="axis-day">Jeu</text>
+        <text x="456" y="204" class="axis-day">Ven</text>
+        <text x="556" y="204" class="axis-day">Sam</text>
+        <text x="642" y="204" class="axis-day">Dim</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="card card-showcase">
+    <div class="showcase-head">
+      <span class="section-title">Carte compte debiteur</span>
+      <span class="keycap mono">ACTIF</span>
+    </div>
+
+    <div class="physical-card">
+      <svg class="card-guilloche" viewBox="0 0 320 190" fill="none" aria-hidden="true">
+        <path d="M-20 150 C 60 90, 160 190, 340 80" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        <path d="M-20 166 C 70 106, 170 200, 340 96" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+        <path d="M-20 134 C 50 74, 150 178, 340 64" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+      </svg>
+
+      <div class="pcard-top">
+        <span class="pcard-issuer">BanqueENSET · Tresorerie</span>
+        <svg class="pcard-nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M8.5 14.5A4 4 0 0 1 8.5 9.5"/>
+          <path d="M11.5 17A7.5 7.5 0 0 1 11.5 7"/>
+          <path d="M14.5 19.5A11 11 0 0 1 14.5 4.5"/>
+        </svg>
+      </div>
+
+      <div class="pcard-chip-row">
+        <div class="emv-chip">
+          <span class="chip-line"></span>
+          <span class="chip-core"></span>
+        </div>
+        <span class="pcard-currency mono">MAD</span>
+      </div>
+
+      <div class="pcard-rib mono">2308 · 1000 · 0011 · 1122 · 2233 · 3344</div>
+
+      <div class="pcard-bottom">
+        <div>
+          <span class="pcard-caption">Disponibilite</span>
+          <span class="pcard-balance tabular">{{ formatDh(availableBalance()) }}</span>
+        </div>
+        <div class="align-end">
+          <span class="pcard-caption">Banque</span>
+          <span class="pcard-bank mono">CIH · 230</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="workspace-grid">
+  <div class="card">
+    <div class="card-head">
+      <h2 class="section-title">Emettre un virement</h2>
+      <span class="section-sub">Validation CQRS · Montant strictement superieur a 100 DH</span>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="banner banner-error">{{ errorMessage() }}</div>
+    }
+    @if (successMessage()) {
+      <div class="banner banner-ok">{{ successMessage() }}</div>
+    }
+
+    <form (ngSubmit)="onSubmit()" class="form-stack">
+      <div class="field">
+        <label for="beneficiaryId">Beneficiaire</label>
+        <select id="beneficiaryId" name="beneficiaryId" [(ngModel)]="form.beneficiaryId" required>
+          @if (beneficiaries().length === 0) {
+            <option value="">Aucun beneficiaire enregistre</option>
+          }
+          @for (b of beneficiaries(); track b.id) {
+            <option [value]="b.id">{{ b.nom }} {{ b.prenom }} ({{ api.bankLabelFromRib(b.rib) }})</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="sourceAccountRib">RIB compte debite</label>
+        <input
+          id="sourceAccountRib"
+          name="sourceAccountRib"
+          class="mono"
+          [(ngModel)]="form.sourceAccountRib"
+          maxlength="24"
+          required
+        />
+      </div>
+
+      <div class="field-split">
+        <div class="field">
+          <label for="amount">Montant en DH</label>
+          <input
+            id="amount"
+            name="amount"
+            type="number"
+            class="tabular"
+            [(ngModel)]="form.amount"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="type">Canal</label>
+          <select id="type" name="type" [(ngModel)]="form.type">
+            <option value="INSTANTANE">Instantane</option>
+            <option value="NORMAL">Normal</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="description">Motif de l'operation</label>
+        <input
+          id="description"
+          name="description"
+          [(ngModel)]="form.description"
+          placeholder="Reglement facture fournisseur"
+        />
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="submitting()">
+        {{ submitting() ? 'Transmission en cours' : 'Transmettre l’ordre' }}
+      </button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="ledger-head">
+      <div>
+        <h2 class="section-title">Journal des ordres</h2>
+        <span class="section-sub">{{ filteredVirements().length }} operations affichees</span>
+      </div>
+
+      <div class="filter-tabs">
+        <button type="button" class="tab-btn" [class.active]="statusFilter() === 'ALL'" (click)="statusFilter.set('ALL')">
+          Tous
+        </button>
+        <button type="button" class="tab-btn" [class.active]="statusFilter() === 'PENDING'" (click)="statusFilter.set('PENDING')">
+          En attente
+        </button>
+        <button type="button" class="tab-btn" [class.active]="statusFilter() === 'EXECUTED'" (click)="statusFilter.set('EXECUTED')">
+          Executes
+        </button>
+      </div>
+    </div>
+
+    @if (filteredVirements().length === 0) {
+      <div class="empty-block">Aucun ordre pour ce filtre</div>
+    } @else {
+      <div class="table-scroll">
+        <table class="ledger">
+          <thead>
+            <tr>
+              <th>Beneficiaire</th>
+              <th>Banque</th>
+              <th>Motif</th>
+              <th>Canal</th>
+              <th>Etat</th>
+              <th class="num-col">Montant</th>
+              <th class="num-col">Transition</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (v of filteredVirements(); track v.id) {
+              <tr>
+                <td class="primary-col">{{ beneficiaryName(v.beneficiaryId) }}</td>
+                <td><span class="keycap mono">{{ beneficiaryBank(v.beneficiaryId) }}</span></td>
+                <td class="muted-col">{{ v.description || 'Sans motif' }}</td>
+                <td class="secondary-col">{{ v.type === 'INSTANTANE' ? 'Instantane' : 'Normal' }}</td>
+                <td>
+                  <span class="status-tag" [attr.data-state]="v.status">
+                    <span class="state-dot"></span>
+                    {{ statusLabel(v.status) }}
+                  </span>
+                </td>
+                <td class="num-col tabular amount-col">{{ formatDh(v.amount) }}</td>
+                <td class="num-col">
+                  @if (v.status === 'PENDING') {
+                    <div class="row-actions">
+                      <button type="button" class="act-btn act-approve" (click)="changeStatus(v.id, 'EXECUTED')">
+                        Executer
+                      </button>
+                      <button type="button" class="act-btn" (click)="changeStatus(v.id, 'REJECTED')">
+                        Rejeter
+                      </button>
+                      <button type="button" class="act-btn" (click)="changeStatus(v.id, 'CANCELED')">
+                        Annuler
+                      </button>
+                    </div>
+                  } @else {
+                    <span class="mono closed-meta">Verrouille</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>

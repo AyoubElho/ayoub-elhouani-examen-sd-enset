@@ -1,0 +1,71 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="brand-glyph" viewBox="0 0 20 20" fill="none">
+        <rect x="2" y="4" width="16" height="12" rx="2.5" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M2 8.5h16M6 12.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-wordmark">BanqueENSET</span>
+    </div>
+
+    <div class="account-summary">
+      <span class="account-meta mono">Compte debiteur</span>
+      <span class="account-balance tabular">50 000,00 DH</span>
+      <span class="account-rib mono">CIH · 2308 1000 ···· 3344</span>
+    </div>
+
+    <div class="nav-group-label">Operations</div>
+    <nav class="nav-stack">
+      <a routerLink="/virements" routerLinkActive="active" class="nav-row">
+        <span class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 17L17 7"/>
+            <path d="M7 7h10v10"/>
+          </svg>
+        </span>
+        <span>Virements</span>
+      </a>
+      <a routerLink="/beneficiaries" routerLinkActive="active" class="nav-row">
+        <span class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </span>
+        <span>Beneficiaires</span>
+      </a>
+    </nav>
+
+    <div class="nav-group-label">Protocole MCP</div>
+    <nav class="nav-stack">
+      <a routerLink="/chatbot" routerLinkActive="active" class="nav-row">
+        <span class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </span>
+        <span>Assistant bancaire</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="conn-row">
+        <span class="conn-dot" [class.online]="api.gatewayOnline()"></span>
+        <div class="conn-copy">
+          <span class="conn-title">
+            {{ api.gatewayOnline() ? 'Passerelle connectee' : 'Apercu local' }}
+          </span>
+          <span class="conn-sub mono">localhost:8080</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-canvas">
+    <div class="content-frame">
+      <router-outlet />
+    </div>
+  </main>
+</div>

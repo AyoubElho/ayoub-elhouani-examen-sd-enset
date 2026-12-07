@@ -1,0 +1,106 @@
+<div class="page-header">
+  <div>
+    <h1>Bénéficiaires</h1>
+    <p class="subtitle">Enregistrement et vérification RIB des comptes destinataires.</p>
+  </div>
+  <button type="button" class="btn-secondary" (click)="loadBeneficiaries()" [disabled]="loading()">
+    Actualiser
+  </button>
+</div>
+
+<div class="layout-grid">
+  <section class="card">
+    <div class="card-header">
+      <h2>Nouveau bénéficiaire</h2>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="alert alert-error">{{ errorMessage() }}</div>
+    }
+    @if (successMessage()) {
+      <div class="alert alert-success">{{ successMessage() }}</div>
+    }
+
+    <form (ngSubmit)="onSubmit()" class="form-stack">
+      <div class="form-row">
+        <div class="field">
+          <label for="nom">Nom</label>
+          <input id="nom" name="nom" [(ngModel)]="form.nom" required placeholder="Ex: Bennani" />
+        </div>
+        <div class="field">
+          <label for="prenom">Prénom</label>
+          <input id="prenom" name="prenom" [(ngModel)]="form.prenom" required placeholder="Ex: Youssef" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="rib">RIB (24 chiffres)</label>
+        <input
+          id="rib"
+          name="rib"
+          class="mono"
+          [(ngModel)]="form.rib"
+          required
+          maxlength="24"
+          placeholder="230810000012345678901234"
+        />
+      </div>
+
+      <div class="field">
+        <label for="type">Type de personne</label>
+        <select id="type" name="type" [(ngModel)]="form.type">
+          <option value="PHYSIQUE">Personne physique</option>
+          <option value="MORALE">Personne morale</option>
+        </select>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" [disabled]="submitting()">
+          {{ submitting() ? 'Enregistrement...' : 'Ajouter le bénéficiaire' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-header row-between">
+      <h2>Répertoire ({{ filteredBeneficiaries().length }})</h2>
+      <input
+        type="search"
+        class="search-input"
+        placeholder="Rechercher par nom ou RIB..."
+        [ngModel]="searchTerm()"
+        (ngModelChange)="searchTerm.set($event)"
+      />
+    </div>
+
+    @if (loading()) {
+      <div class="empty-state">Chargement des bénéficiaires...</div>
+    } @else if (filteredBeneficiaries().length === 0) {
+      <div class="empty-state">Aucun bénéficiaire enregistré.</div>
+    } @else {
+      <div class="table-wrap">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>Titulaire</th>
+              <th>Type</th>
+              <th>RIB</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (b of filteredBeneficiaries(); track b.id) {
+              <tr>
+                <td class="cell-primary">{{ b.nom }} {{ b.prenom }}</td>
+                <td>
+                  <span class="type-tag">{{ typeLabel(b.type) }}</span>
+                </td>
+                <td class="mono cell-rib">{{ formatRib(b.rib) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

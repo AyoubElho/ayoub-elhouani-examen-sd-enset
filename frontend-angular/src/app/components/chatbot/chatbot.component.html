@@ -1,0 +1,77 @@
+<header class="page-top">
+  <div>
+    <h1 class="page-title">Assistant bancaire</h1>
+    <p class="page-sub">Interrogation en langage naturel via le protocole MCP</p>
+  </div>
+</header>
+
+<section class="chat-layout">
+  <div class="card chat-panel">
+    <div class="suggestions-bar">
+      @for (s of suggestions; track s) {
+        <button type="button" class="chip" (click)="sendMessage(s)" [disabled]="sending()">
+          {{ s }}
+        </button>
+      }
+    </div>
+
+    <div class="thread">
+      @for (m of messages(); track $index) {
+        <div class="msg" [class.msg-user]="m.role === 'user'">
+          <div class="msg-meta">
+            <span>{{ m.role === 'user' ? 'Client' : 'Assistant MCP' }}</span>
+            <div class="msg-meta-right">
+              @if (m.toolUsed) {
+                <span class="keycap mono">{{ m.toolUsed }}</span>
+              }
+              <span class="tabular mono">{{ m.timestamp | date:'HH:mm' }}</span>
+            </div>
+          </div>
+          <div class="msg-body">{{ m.text }}</div>
+        </div>
+      }
+      @if (sending()) {
+        <div class="msg">
+          <div class="msg-meta"><span>Assistant MCP</span></div>
+          <div class="msg-body muted">Consultation des services metier</div>
+        </div>
+      }
+    </div>
+
+    <form (ngSubmit)="sendMessage()" class="composer">
+      <input
+        name="prompt"
+        [(ngModel)]="prompt"
+        placeholder="Poser une question sur les beneficiaires ou les virements"
+        [disabled]="sending()"
+      />
+      <button type="submit" class="btn-primary" [disabled]="sending() || !prompt.trim()">
+        Envoyer
+      </button>
+    </form>
+  </div>
+
+  <aside class="card mcp-panel">
+    <div class="panel-head">
+      <h2 class="section-title">Serveurs MCP</h2>
+      <span class="section-sub">Outils exposes par la partie lecture</span>
+    </div>
+
+    <div class="server-list">
+      @for (srv of mcpServers; track srv.name) {
+        <div class="server-card">
+          <div class="server-top">
+            <span class="server-name">{{ srv.name }}</span>
+            <span class="server-dot"></span>
+          </div>
+          <span class="server-url mono">{{ srv.endpoint }}</span>
+          <div class="tool-list">
+            @for (tool of srv.tools; track tool) {
+              <span class="keycap mono">{{ tool }}</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </aside>
+</section>
