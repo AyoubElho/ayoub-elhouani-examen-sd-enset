@@ -9,6 +9,7 @@ import com.enset.virementservice.commonapi.queries.GetVirementsByBeneficiaryQuer
 import com.enset.virementservice.query.entities.Virement;
 import com.enset.virementservice.query.repositories.VirementRepository;
 import lombok.RequiredArgsConstructor;
+import org.axonframework.config.ProcessingGroup;
 import org.axonframework.eventhandling.EventHandler;
 import org.axonframework.queryhandling.QueryHandler;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
+@ProcessingGroup("virements")
 @RequiredArgsConstructor
 public class VirementProjection {
 

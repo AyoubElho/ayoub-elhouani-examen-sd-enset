@@ -38,7 +38,7 @@ class VirementProjectionIntegrationTest {
     }
 
     @Test
-    void shouldCreateAndUpdateVirementStatusThroughCqrsPipeline() {
+    void shouldCreateAndUpdateVirementStatusThroughCqrsPipeline() throws InterruptedException {
         String id = UUID.randomUUID().toString();
 
         commandGateway.sendAndWait(new CreateVirementCommand(
@@ -50,6 +50,7 @@ class VirementProjectionIntegrationTest {
                 LocalDateTime.now(),
                 TypeVirement.INSTANTANE
         ));
+        Thread.sleep(500);
 
         Virement created = queryGateway.query(
                 new GetVirementByIdQuery(id),
@@ -58,6 +59,7 @@ class VirementProjectionIntegrationTest {
         assertThat(created.getStatus()).isEqualTo(StatutVirement.PENDING);
 
         commandGateway.sendAndWait(new UpdateVirementStatusCommand(id, StatutVirement.EXECUTED));
+        Thread.sleep(500);
 
         Virement updated = queryGateway.query(
                 new GetVirementByIdQuery(id),

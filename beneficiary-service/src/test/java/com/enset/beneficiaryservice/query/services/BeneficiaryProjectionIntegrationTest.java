@@ -38,11 +38,12 @@ class BeneficiaryProjectionIntegrationTest {
     }
 
     @Test
-    void shouldCreateAndQueryBeneficiaryThroughCqrsPipeline() {
+    void shouldCreateAndQueryBeneficiaryThroughCqrsPipeline() throws InterruptedException {
         String id = UUID.randomUUID().toString();
         String rib = "230810000012345678901234";
 
         commandGateway.sendAndWait(new CreateBeneficiaryCommand(id, "Bennani", "Youssef", rib, TypePersonne.PHYSIQUE));
+        Thread.sleep(500);
 
         List<Beneficiary> all = queryGateway.query(
                 new GetAllBeneficiariesQuery(),

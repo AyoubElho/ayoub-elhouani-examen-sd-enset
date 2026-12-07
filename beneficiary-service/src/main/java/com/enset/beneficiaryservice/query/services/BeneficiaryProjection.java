@@ -9,6 +9,7 @@ import com.enset.beneficiaryservice.query.entities.Beneficiary;
 import com.enset.beneficiaryservice.query.repositories.BeneficiaryRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.axonframework.config.ProcessingGroup;
 import org.axonframework.eventhandling.EventHandler;
 import org.axonframework.queryhandling.QueryHandler;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
+@ProcessingGroup("beneficiaries")
 @RequiredArgsConstructor
 @Slf4j
 public class BeneficiaryProjection {

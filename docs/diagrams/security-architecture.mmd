@@ -1,0 +1,15 @@
+flowchart LR
+    User["Client Angular (:4200)"] -->|"1. Login OIDC + PKCE"| KC["Keycloak (OAuth2 / OIDC)"]
+    KC -->|"2. JWT (RS256)"| User
+    User -->|"3. HTTPS + Bearer JWT"| GW["gateway-service (Resource Server)"]
+    GW -.->|"JWKS Verify"| KC
+
+    subgraph PrivateNet["Reseau Prive bank-network (mTLS)"]
+        GW -->|"JWT + mTLS"| Ben["beneficiary-service"]
+        GW -->|"JWT + mTLS"| Vir["virement-service"]
+        GW -->|"JWT + mTLS"| Chat["chat-bot-service"]
+        Chat -->|"MCP SSE + mTLS + Token"| Ben
+        Chat -->|"MCP SSE + mTLS + Token"| Vir
+        Ben -->|"gRPC TLS + Axon Token"| Axon["Axon Server"]
+        Vir -->|"gRPC TLS + Axon Token"| Axon
+    end
