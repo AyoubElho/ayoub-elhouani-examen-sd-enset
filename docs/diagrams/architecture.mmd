@@ -1,0 +1,55 @@
+flowchart TB
+    Client["Client Web / Mobile (Angular :4200)"]
+
+    subgraph Infra["Services Techniques"]
+        Gateway["gateway-service (Spring Cloud Gateway :8080)"]
+        Eureka["discovery-service (Eureka :8761)"]
+        Config["config-service (Spring Cloud Config :8888)"]
+        Axon["Axon Server (Event Store & Message Broker :8124 / :8024)"]
+    end
+
+    subgraph Business["Micro-services Metier (CQRS + Event Sourcing)"]
+        subgraph Ben["beneficiary-service"]
+            BenCmd["Command Side (BeneficiaryAggregate)"]
+            BenQry["Query Side (Projections + REST/MCP)"]
+            BenDB[("H2 DB (Beneficiaries)")]
+        end
+
+        subgraph Vir["virement-service"]
+            VirCmd["Command Side (VirementAggregate)"]
+            VirQry["Query Side (Projections + REST/MCP)"]
+            VirDB[("H2 DB (Virements)")]
+        end
+    end
+
+    subgraph AI["Couche Agentique"]
+        Chat["chat-bot-service (Spring AI / LLM)"]
+    end
+
+    Client -->|HTTP / REST| Gateway
+    Gateway -->|lb://beneficiary-service| BenCmd
+    Gateway -->|lb://beneficiary-service| BenQry
+    Gateway -->|lb://virement-service| VirCmd
+    Gateway -->|lb://virement-service| VirQry
+    Gateway -->|lb://chat-bot-service| Chat
+
+    BenCmd -->|Events / Commands| Axon
+    Axon -->|Events| BenQry
+    BenQry --> BenDB
+
+    VirCmd -->|Events / Commands| Axon
+    Axon -->|Events| VirQry
+    VirQry --> VirDB
+
+    Chat -->|MCP Protocol| BenQry
+    Chat -->|MCP Protocol| VirQry
+
+    Gateway -.->|Discovery| Eureka
+    BenCmd -.->|Register| Eureka
+    VirCmd -.->|Register| Eureka
+    Chat -.->|Register| Eureka
+
+    Gateway -.->|Config| Config
+    BenCmd -.->|Config| Config
+    VirCmd -.->|Config| Config
+    Chat -.->|Config| Config

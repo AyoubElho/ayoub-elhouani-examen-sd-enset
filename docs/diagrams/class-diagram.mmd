@@ -1,0 +1,174 @@
+classDiagram
+    class TypePersonne {
+        <<enumeration>>
+        PHYSIQUE
+        MORALE
+    }
+
+    class TypeVirement {
+        <<enumeration>>
+        NORMAL
+        INSTANTANE
+    }
+
+    class StatutVirement {
+        <<enumeration>>
+        PENDING
+        EXECUTED
+        REJECTED
+        CANCELED
+    }
+
+    class BeneficiaryAggregate {
+        -String beneficiaryId
+        -String nom
+        -String prenom
+        -String rib
+        -TypePersonne type
+        +BeneficiaryAggregate(CreateBeneficiaryCommand cmd)
+        +on(BeneficiaryCreatedEvent event)
+        -boolean isValidRib(String rib)
+    }
+
+    class Beneficiary {
+        <<Entity / Query Side>>
+        -String id
+        -String nom
+        -String prenom
+        -String rib
+        -TypePersonne type
+    }
+
+    class CreateBeneficiaryCommand {
+        <<Command>>
+        +String id
+        +String nom
+        +String prenom
+        +String rib
+        +TypePersonne type
+    }
+
+    class BeneficiaryCreatedEvent {
+        <<Event>>
+        +String id
+        +String nom
+        +String prenom
+        +String rib
+        +TypePersonne type
+    }
+
+    class BeneficiaryProjection {
+        -BeneficiaryRepository repository
+        +on(BeneficiaryCreatedEvent event)
+        +handle(GetAllBeneficiariesQuery query) List~Beneficiary~
+        +handle(GetBeneficiaryByIdQuery query) Beneficiary
+    }
+
+    class VirementAggregate {
+        -String virementId
+        -String beneficiaryId
+        -String sourceAccountRib
+        -Double amount
+        -String description
+        -LocalDateTime date
+        -TypeVirement type
+        -StatutVirement status
+        +VirementAggregate(CreateVirementCommand cmd)
+        +handle(UpdateVirementStatusCommand cmd)
+        +on(VirementCreatedEvent event)
+        +on(VirementStatusUpdatedEvent event)
+        -boolean hasSufficientBalance(String rib, Double amount)
+        -boolean isTransitionAllowed(StatutVirement current, StatutVirement target)
+    }
+
+    class Virement {
+        <<Entity / Query Side>>
+        -String id
+        -String beneficiaryId
+        -String sourceAccountRib
+        -Double amount
+        -String description
+        -LocalDateTime date
+        -TypeVirement type
+        -StatutVirement status
+    }
+
+    class CreateVirementCommand {
+        <<Command>>
+        +String id
+        +String beneficiaryId
+        +String sourceAccountRib
+        +Double amount
+        +String description
+        +LocalDateTime date
+        +TypeVirement type
+    }
+
+    class UpdateVirementStatusCommand {
+        <<Command>>
+        +String id
+        +StatutVirement newStatus
+    }
+
+    class VirementCreatedEvent {
+        <<Event>>
+        +String id
+        +String beneficiaryId
+        +String sourceAccountRib
+        +Double amount
+        +String description
+        +LocalDateTime date
+        +TypeVirement type
+        +StatutVirement status
+    }
+
+    class VirementStatusUpdatedEvent {
+        <<Event>>
+        +String id
+        +StatutVirement status
+    }
+
+    class VirementProjection {
+        -VirementRepository repository
+        +on(VirementCreatedEvent event)
+        +on(VirementStatusUpdatedEvent event)
+        +handle(GetAllVirementsQuery query) List~Virement~
+        +handle(GetVirementByIdQuery query) Virement
+    }
+
+    class ChatBotService {
+        -ChatClient chatClient
+        -McpSyncClient mcpBeneficiaryClient
+        -McpSyncClient mcpVirementClient
+        +String ask(String prompt)
+    }
+
+    class ChatBotController {
+        -ChatBotService chatBotService
+        +String chat(String message)
+    }
+
+    BeneficiaryAggregate --> TypePersonne
+    Beneficiary --> TypePersonne
+    BeneficiaryAggregate ..> CreateBeneficiaryCommand : handles
+    BeneficiaryAggregate ..> BeneficiaryCreatedEvent : emits
+    BeneficiaryProjection ..> BeneficiaryCreatedEvent : listens
+    BeneficiaryProjection --> Beneficiary : persists
+
+    VirementAggregate --> TypeVirement
+    VirementAggregate --> StatutVirement
+    Virement --> TypeVirement
+    Virement --> StatutVirement
+    Virement "0..*" --> "1" Beneficiary : beneficiaryId
+
+    VirementAggregate ..> CreateVirementCommand : handles
+    VirementAggregate ..> UpdateVirementStatusCommand : handles
+    VirementAggregate ..> VirementCreatedEvent : emits
+    VirementAggregate ..> VirementStatusUpdatedEvent : emits
+    VirementProjection ..> VirementCreatedEvent : listens
+    VirementProjection ..> VirementStatusUpdatedEvent : listens
+    VirementProjection --> Virement : persists
+
+    ChatBotController --> ChatBotService
+    ChatBotService ..> BeneficiaryProjection : MCP Tools
+    ChatBotService ..> VirementProjection : MCP Tools
