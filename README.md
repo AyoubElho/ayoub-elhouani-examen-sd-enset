@@ -19,7 +19,63 @@ Application web bancaire (POC) permettant la gestion des **bénéficiaires**, de
 
 ## Architecture Technique
 
-![Architecture Technique](docs/images/architecture.png)
+```mermaid
+flowchart TB
+    Client["Client Web / Mobile (Angular :4200)"]
+
+    subgraph Infra["Services Techniques"]
+        Gateway["gateway-service (Spring Cloud Gateway :8080)"]
+        Eureka["discovery-service (Eureka :8761)"]
+        Config["config-service (Spring Cloud Config :8888)"]
+        Axon["Axon Server (Event Store & Message Broker :8124 / :8024)"]
+    end
+
+    subgraph Business["Micro-services Metier (CQRS + Event Sourcing)"]
+        subgraph Ben["beneficiary-service"]
+            BenCmd["Command Side (BeneficiaryAggregate)"]
+            BenQry["Query Side (Projections + REST/MCP)"]
+            BenDB[("H2 DB (Beneficiaries)")]
+        end
+
+        subgraph Vir["virement-service"]
+            VirCmd["Command Side (VirementAggregate)"]
+            VirQry["Query Side (Projections + REST/MCP)"]
+            VirDB[("H2 DB (Virements)")]
+        end
+    end
+
+    subgraph AI["Couche Agentique"]
+        Chat["chat-bot-service (Spring AI / LLM)"]
+    end
+
+    Client -->|HTTP / REST| Gateway
+    Gateway -->|lb://beneficiary-service| BenCmd
+    Gateway -->|lb://beneficiary-service| BenQry
+    Gateway -->|lb://virement-service| VirCmd
+    Gateway -->|lb://virement-service| VirQry
+    Gateway -->|lb://chat-bot-service| Chat
+
+    BenCmd -->|Events / Commands| Axon
+    Axon -->|Events| BenQry
+    BenQry --> BenDB
+
+    VirCmd -->|Events / Commands| Axon
+    Axon -->|Events| VirQry
+    VirQry --> VirDB
+
+    Chat -->|MCP Protocol| BenQry
+    Chat -->|MCP Protocol| VirQry
+
+    Gateway -.->|Discovery| Eureka
+    BenCmd -.->|Register| Eureka
+    VirCmd -.->|Register| Eureka
+    Chat -.->|Register| Eureka
+
+    Gateway -.->|Config| Config
+    BenCmd -.->|Config| Config
+    VirCmd -.->|Config| Config
+    Chat -.->|Config| Config
+```
 
 ### Modules du Projet
 
@@ -38,7 +94,182 @@ Application web bancaire (POC) permettant la gestion des **bénéficiaires**, de
 
 ## Diagramme de Classes Global
 
-![Diagramme de Classes Global](docs/images/class-diagram.png)
+```mermaid
+classDiagram
+    class TypePersonne {
+        <<enumeration>>
+        PHYSIQUE
+        MORALE
+    }
+
+    class TypeVirement {
+        <<enumeration>>
+        NORMAL
+        INSTANTANE
+    }
+
+    class StatutVirement {
+        <<enumeration>>
+        PENDING
+        EXECUTED
+        REJECTED
+        CANCELED
+    }
+
+    class BeneficiaryAggregate {
+        -String beneficiaryId
+        -String nom
+        -String prenom
+        -String rib
+        -TypePersonne type
+        +BeneficiaryAggregate(CreateBeneficiaryCommand cmd)
+        +on(BeneficiaryCreatedEvent event)
+        -boolean isValidRib(String rib)
+    }
+
+    class Beneficiary {
+        <<Entity / Query Side>>
+        -String id
+        -String nom
+        -String prenom
+        -String rib
+        -TypePersonne type
+    }
+
+    class CreateBeneficiaryCommand {
+        <<Command>>
+        +String id
+        +String nom
+        +String prenom
+        +String rib
+        +TypePersonne type
+    }
+
+    class BeneficiaryCreatedEvent {
+        <<Event>>
+        +String id
+        +String nom
+        +String prenom
+        +String rib
+        +TypePersonne type
+    }
+
+    class BeneficiaryProjection {
+        -BeneficiaryRepository repository
+        +on(BeneficiaryCreatedEvent event)
+        +handle(GetAllBeneficiariesQuery query) List~Beneficiary~
+        +handle(GetBeneficiaryByIdQuery query) Beneficiary
+    }
+
+    class VirementAggregate {
+        -String virementId
+        -String beneficiaryId
+        -String sourceAccountRib
+        -Double amount
+        -String description
+        -LocalDateTime date
+        -TypeVirement type
+        -StatutVirement status
+        +VirementAggregate(CreateVirementCommand cmd)
+        +handle(UpdateVirementStatusCommand cmd)
+        +on(VirementCreatedEvent event)
+        +on(VirementStatusUpdatedEvent event)
+        -boolean hasSufficientBalance(String rib, Double amount)
+        -boolean isTransitionAllowed(StatutVirement current, StatutVirement target)
+    }
+
+    class Virement {
+        <<Entity / Query Side>>
+        -String id
+        -String beneficiaryId
+        -String sourceAccountRib
+        -Double amount
+        -String description
+        -LocalDateTime date
+        -TypeVirement type
+        -StatutVirement status
+    }
+
+    class CreateVirementCommand {
+        <<Command>>
+        +String id
+        +String beneficiaryId
+        +String sourceAccountRib
+        +Double amount
+        +String description
+        +LocalDateTime date
+        +TypeVirement type
+    }
+
+    class UpdateVirementStatusCommand {
+        <<Command>>
+        +String id
+        +StatutVirement newStatus
+    }
+
+    class VirementCreatedEvent {
+        <<Event>>
+        +String id
+        +String beneficiaryId
+        +String sourceAccountRib
+        +Double amount
+        +String description
+        +LocalDateTime date
+        +TypeVirement type
+        +StatutVirement status
+    }
+
+    class VirementStatusUpdatedEvent {
+        <<Event>>
+        +String id
+        +StatutVirement status
+    }
+
+    class VirementProjection {
+        -VirementRepository repository
+        +on(VirementCreatedEvent event)
+        +on(VirementStatusUpdatedEvent event)
+        +handle(GetAllVirementsQuery query) List~Virement~
+        +handle(GetVirementByIdQuery query) Virement
+    }
+
+    class ChatBotService {
+        -ChatClient chatClient
+        -McpSyncClient mcpBeneficiaryClient
+        -McpSyncClient mcpVirementClient
+        +String ask(String prompt)
+    }
+
+    class ChatBotController {
+        -ChatBotService chatBotService
+        +String chat(String message)
+    }
+
+    BeneficiaryAggregate --> TypePersonne
+    Beneficiary --> TypePersonne
+    BeneficiaryAggregate ..> CreateBeneficiaryCommand : handles
+    BeneficiaryAggregate ..> BeneficiaryCreatedEvent : emits
+    BeneficiaryProjection ..> BeneficiaryCreatedEvent : listens
+    BeneficiaryProjection --> Beneficiary : persists
+
+    VirementAggregate --> TypeVirement
+    VirementAggregate --> StatutVirement
+    Virement --> TypeVirement
+    Virement --> StatutVirement
+    Virement "0..*" --> "1" Beneficiary : beneficiaryId
+
+    VirementAggregate ..> CreateVirementCommand : handles
+    VirementAggregate ..> UpdateVirementStatusCommand : handles
+    VirementAggregate ..> VirementCreatedEvent : emits
+    VirementAggregate ..> VirementStatusUpdatedEvent : emits
+    VirementProjection ..> VirementCreatedEvent : listens
+    VirementProjection ..> VirementStatusUpdatedEvent : listens
+    VirementProjection --> Virement : persists
+
+    ChatBotController --> ChatBotService
+    ChatBotService ..> BeneficiaryProjection : MCP Tools
+    ChatBotService ..> VirementProjection : MCP Tools
+```
 
 ---
 
@@ -131,4 +362,20 @@ cd frontend-angular && npm install && npx ng serve --port 4200
 - **Pipeline CI/CD** : [ci-cd.yml](.github/workflows/ci-cd.yml) (build & tests Maven, build Angular, packaging Docker Compose).
 - **Architecture de Sécurité** : détaillée dans [docs/securite.md](docs/securite.md) (OAuth 2.0 / OIDC avec Keycloak + PKCE, RBAC, mTLS inter-services, TLS gRPC & token Axon Server).
 
-![Architecture de Sécurité](docs/images/security-architecture.png)
+```mermaid
+flowchart LR
+    User["Client Angular (:4200)"] -->|"1. Login OIDC + PKCE"| KC["Keycloak (OAuth2 / OIDC)"]
+    KC -->|"2. JWT (RS256)"| User
+    User -->|"3. HTTPS + Bearer JWT"| GW["gateway-service (Resource Server)"]
+    GW -.->|"JWKS Verify"| KC
+
+    subgraph PrivateNet["Reseau Prive bank-network (mTLS)"]
+        GW -->|"JWT + mTLS"| Ben["beneficiary-service"]
+        GW -->|"JWT + mTLS"| Vir["virement-service"]
+        GW -->|"JWT + mTLS"| Chat["chat-bot-service"]
+        Chat -->|"MCP SSE + mTLS + Token"| Ben
+        Chat -->|"MCP SSE + mTLS + Token"| Vir
+        Ben -->|"gRPC TLS + Axon Token"| Axon["Axon Server"]
+        Vir -->|"gRPC TLS + Axon Token"| Axon
+    end
+```
