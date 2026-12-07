@@ -345,14 +345,14 @@ cd frontend-angular && npm install && npx ng serve --port 4200
 
 ### Captures d'Écran (`docs/screenshots/`)
 - **Eureka Discovery** : [01-eureka-discovery.png](docs/screenshots/01-eureka-discovery.png)
-- **Axon Server Overview & Event Store** : [img.png](docs/screenshots/img.png) · [img_1.png](docs/screenshots/img_1.png)
+- **Axon Server Overview & Event Store** : [02-axon-server-overview.png](docs/screenshots/02-axon-server-overview.png) · [02b-axon-server-eventstore.png](docs/screenshots/02b-axon-server-eventstore.png)
 - **Swagger UI (Tests Command & Query)** :
   - [swagger-test-beneficiary-post-201.png](docs/screenshots/swagger-test-beneficiary-post-201.png)
   - [swagger-test-beneficiary-get-200.png](docs/screenshots/swagger-test-beneficiary-get-200.png)
   - [swagger-test-virement-post-201.png](docs/screenshots/swagger-test-virement-post-201.png)
   - [swagger-test-virement-post-400.png](docs/screenshots/swagger-test-virement-post-400.png)
   - [swagger-test-virement-get-200.png](docs/screenshots/swagger-test-virement-get-200.png)
-- **API Gateway (`:8080`)** : [gateway-test-beneficiaries.png](docs/screenshots/gateway-test-beneficiaries.png) · [gateway-test-virements.png](docs/screenshots/gateway-test-virements.png)
+- **API Gateway (`:8080`)** : [gateway-browser-beneficiaries.png](docs/screenshots/gateway-browser-beneficiaries.png) · [gateway-browser-virements.png](docs/screenshots/gateway-browser-virements.png) · [gateway-test-beneficiaries.png](docs/screenshots/gateway-test-beneficiaries.png) · [gateway-test-virements.png](docs/screenshots/gateway-test-virements.png)
 - **Frontend Angular** : [08-angular-virements.png](docs/screenshots/08-angular-virements.png) · [09-angular-beneficiaries.png](docs/screenshots/09-angular-beneficiaries.png) · [10-angular-chatbot.png](docs/screenshots/10-angular-chatbot.png)
 
 ---
