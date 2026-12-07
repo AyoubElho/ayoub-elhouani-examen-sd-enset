@@ -55,10 +55,6 @@ public class BeneficiaryAggregate {
         this.type = event.getType();
     }
 
-    /**
-     * Simule l'appel au service REST externe charge de la validation du RIB.
-     * Un RIB marocain valide contient exactement 24 chiffres et n'est pas compose uniquement de zeros.
-     */
     private boolean isValidRib(String rib) {
         if (rib == null) {
             return false;

@@ -22,6 +22,7 @@
     <modules>
         <module>beneficiary-service</module>
         <module>virement-service</module>
+        <module>chat-bot-service</module>
     </modules>
 
     <properties>
@@ -30,6 +31,7 @@
         <spring-cloud.version>2024.0.1</spring-cloud.version>
         <axon.version>4.10.3</axon.version>
         <lombok.version>1.18.38</lombok.version>
+        <spring-ai.version>1.0.0</spring-ai.version>
     </properties>
 
     <dependencyManagement>
@@ -45,6 +47,13 @@
                 <groupId>org.axonframework</groupId>
                 <artifactId>axon-bom</artifactId>
                 <version>${axon.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
